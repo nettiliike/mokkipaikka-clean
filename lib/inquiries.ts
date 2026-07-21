@@ -5,7 +5,6 @@ import {
   collection,
   doc,
   getDocs,
-  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -29,32 +28,72 @@ export type Inquiry = {
 
 export async function saveOwnerContact(ownerId: string, email: string) {
   if (!ownerId || !email) return;
+
   await setDoc(
     doc(db, "ownerContacts", ownerId),
-    { email, updatedAt: serverTimestamp() },
+    {
+      email,
+      updatedAt: serverTimestamp(),
+    },
     { merge: true }
   );
 }
 
-export async function createInquiry(data: Omit<Inquiry, "id" | "createdAt">) {
+export async function createInquiry(
+  data: Omit<Inquiry, "id" | "createdAt">
+) {
   const cleanData = Object.fromEntries(
-    Object.entries(data).filter(([, value]) => value !== undefined && value !== "")
+    Object.entries(data).filter(
+      ([, value]) => value !== undefined && value !== ""
+    )
   );
+
   await addDoc(collection(db, "inquiries"), {
     ...cleanData,
     createdAt: serverTimestamp(),
   });
 }
 
-export async function getOwnerInquiries(ownerId: string): Promise<Inquiry[]> {
-  const q = query(
+function createdAtMillis(value: unknown): number {
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "toMillis" in value &&
+    typeof (value as { toMillis?: unknown }).toMillis === "function"
+  ) {
+    return (value as { toMillis: () => number }).toMillis();
+  }
+
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "seconds" in value &&
+    typeof (value as { seconds?: unknown }).seconds === "number"
+  ) {
+    return (value as { seconds: number }).seconds * 1000;
+  }
+
+  return 0;
+}
+
+export async function getOwnerInquiries(
+  ownerId: string
+): Promise<Inquiry[]> {
+  const inquiriesQuery = query(
     collection(db, "inquiries"),
-    where("ownerId", "==", ownerId),
-    orderBy("createdAt", "desc")
+    where("ownerId", "==", ownerId)
   );
-  const snap = await getDocs(q);
-  return snap.docs.map((item) => ({
-    id: item.id,
-    ...(item.data() as Omit<Inquiry, "id">),
-  }));
+
+  const snap = await getDocs(inquiriesQuery);
+
+  return snap.docs
+    .map((item) => ({
+      id: item.id,
+      ...(item.data() as Omit<Inquiry, "id">),
+    }))
+    .sort(
+      (a, b) =>
+        createdAtMillis(b.createdAt) -
+        createdAtMillis(a.createdAt)
+    );
 }
