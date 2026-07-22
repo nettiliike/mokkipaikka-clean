@@ -114,7 +114,7 @@ export default function SearchMap() {
               </span>
               <input
                 className="w-full rounded-xl border p-4"
-                placeholder="Esim. Tahko"
+                placeholder="Esim. Hankasalmi tai Keski-Suomi"
                 value={city}
                 onChange={(event) => setCity(event.target.value)}
               />
