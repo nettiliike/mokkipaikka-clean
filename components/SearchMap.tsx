@@ -1,7 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { getPublishedCottages } from "@/lib/cottages";
 import type { Cottage } from "@/lib/types";
 import CottageCard from "./CottageCard";
@@ -174,6 +176,30 @@ export default function SearchMap() {
               Hae mökkejä
             </button>
           </div>
+        </div>
+      </section>
+
+      <section className="border-y bg-[#faf8f3]">
+        <div className="mx-auto flex max-w-[1500px] flex-col gap-4 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-black uppercase tracking-wider text-forest">
+              Mökin omistajalle
+            </p>
+            <h2 className="mt-1 text-xl font-black sm:text-2xl">
+              Ilmoita mökkisi ilmaiseksi
+            </h2>
+            <p className="mt-1 text-slate-600">
+              Ei ilmoitusmaksua, provisiota tai määräaikaista sitoutumista.
+            </p>
+          </div>
+
+          <Link
+            href="/ilmoita-mokkisi"
+            className="inline-flex shrink-0 items-center gap-2 font-black text-forest hover:underline"
+          >
+            Lue miksi kannattaa ilmoittaa
+            <ArrowRight size={18} />
+          </Link>
         </div>
       </section>
 
