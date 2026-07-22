@@ -3,6 +3,7 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   getDocs,
   query,
@@ -96,4 +97,8 @@ export async function getOwnerInquiries(
         createdAtMillis(b.createdAt) -
         createdAtMillis(a.createdAt)
     );
+}
+
+export async function removeInquiry(inquiryId: string) {
+  await deleteDoc(doc(db, "inquiries", inquiryId));
 }
